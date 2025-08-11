@@ -1,0 +1,66 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error,r2_score
+import requests
+
+df="/content/house_price_prediction.csv"
+data=pd.read_csv(df)
+print(data.head())
+
+print(data.head())
+print(data.columns)
+
+column_mapping={
+    'avg_area_num_rooms':'Rooms',
+    'avg_area_num_bedrooms':'Bedrooms',
+    'avg_area_num_bathrooms':'Bathrooms',
+    'avg_area_sq_ft':'Area',
+    'avg_price':'price',
+    'avg_income':'salary'
+}
+data.rename(columns=column_mapping,inplace=True)
+
+data.info()
+
+print("First 5 rows: \n",data.head())
+print("\nData Summary :\n",data.describe())
+
+sns.scatterplot(x=data['Rooms'],y=data['price'])
+plt.title('No. of rooms vs house price')
+plt.xlabel('Average rooms')
+plt.ylabel("House price ($1000)")
+plt.show()
+
+x=data[['salary','salary','Rooms','avg_bedrooms']]
+y=data['price']
+
+x_train,x_test,y_train,y_test=train_test_split(x,y,test_size=0.2,random_state=42)
+
+x_test = x_test.dropna()
+y_test = y_test.loc[x_test.index]
+
+y_pred=model.predict(x_test)
+
+print(x_train.isnull().sum())
+x_train = x_train.dropna()
+y_train = y_train.loc[x_train.index]
+model=LinearRegression()
+model.fit(x_train,y_train)
+
+mse=mean_squared_error(y_test,y_pred)
+
+r2 = r2_score(y_test,y_pred)
+
+print("\nModel Evluation:")
+print("Mean Squared Error(MSE):",round (mse,2))
+print("R2 Score:",round(r2,2))
+
+plt.scatter(y_test,y_pred)
+plt.xlabel("Actual Price")
+plt.ylabel("Predicted Price")
+plt.title("Actual Price vs Predicted Price")
+plt.show()
